@@ -1,0 +1,16 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, eqb, false, length, ltb, true, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌
+from native.List use get_elem?
+from Rattle.editalt_opt.crate.given use prefix_match_opt-given
+
+abbrev pub prefix_match_opt {𝓁} : prefix_match_opt-given {𝓁, _}
+prefix_match_opt = record {
+  loop-j = λ now.
+      (now.j ≤ now.m)
+      × ((t : ℕ) → t < now.j → get_elem? now.text.now t ≡ get_elem? now.pat.now t);
+  loop-j-measure = λ now. now.m - now.j;
+}

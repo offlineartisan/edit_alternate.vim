@@ -1,0 +1,16 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+rattle_library(
+    name = "editalt_opt",
+    deps = [
+        "//base:editalt_base",
+        "@rattle//library/std",
+    ],
+    visibility = ["//:__subpackages__"],
+)
+
+rattle_test(
+    name = "editalt_opt_test",
+    size = "small",
+    crate = ":editalt_opt",
+)

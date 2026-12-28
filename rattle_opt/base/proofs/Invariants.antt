@@ -1,0 +1,37 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, eqb, false, length, ltb, true, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌
+from native.List use get_elem?
+from Rattle.editalt_base.crate.given use remove_named_slot_base-given, prefix_match_base-given
+from Rattle.editalt_base.specs use prefix_eq, slot_after_remove
+
+abbrev pub remove_named_slot_base {𝓁} : remove_named_slot_base-given {𝓁, _}
+remove_named_slot_base = record {
+  loop-i = λ now.
+      (length now.rules.old ≡ length now.args.rules.old)
+      × (now.removed ≤ now.i)
+      × (now.i < now.n)
+      × ((p : ℕ) → p < now.removed → get_elem? now.rules.old p ≡ get_elem? now.args.rules.old p)
+      × ((p : ℕ) → now.removed ≤ p → p < now.i → get_elem? now.rules.old p ≡ get_elem? now.args.rules.old (p + 1))
+      × ((p : ℕ) → now.i ≤ p → p < now.n → get_elem? now.rules.old p ≡ get_elem? now.args.rules.old p);
+  loop-i-measure = λ now. now.n - 1 - now.i;
+  loop-j = λ now.
+      (length now.slots.old ≡ length now.args.slots.old)
+      × (now.j ≤ now.m)
+      × ((p : ℕ) → p < now.j → (old_s : ℕ) → get_elem? now.args.slots.old p ≡ Some old_s →
+          get_elem? now.slots.old p ≡ Some (slot_after_remove now.n now.removed old_s))
+      × ((p : ℕ) → now.j ≤ p → p < now.m → get_elem? now.slots.old p ≡ get_elem? now.args.slots.old p);
+  loop-j-measure = λ now. now.m - now.j;
+}
+
+abbrev pub prefix_match_base {𝓁} : prefix_match_base-given {𝓁, _}
+prefix_match_base = record {
+  loop-j = λ now.
+      (now.j ≤ now.m)
+      × (now.ok ≡ true → (t : ℕ) → t < now.j → get_elem? now.text.now t ≡ get_elem? now.pat.now t)
+      × (now.ok ≡ false → ¬ (prefix_eq now.text.now now.pat.now));
+  loop-j-measure = λ now. now.m - now.j;
+}

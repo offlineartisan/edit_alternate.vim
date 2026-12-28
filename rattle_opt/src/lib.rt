@@ -1,0 +1,41 @@
+#![targets("x86_64-linux")]
+#![total]
+
+ghost { from native.List use get_elem? };
+ghost { from Rattle.editalt_base.specs use prefix_eq, slot_after_remove };
+
+#[unsafe(no_mangle)]
+pub extern "C" fn editalt_rattle_remove_named_slot_base(
+    rules: &mut [u32],
+    n: usize,
+    slots: &mut [usize],
+    removed: usize,
+) -> usize
+    requires { (1 ≤ n) × (n ≤ length rules.old) × (removed < n) }
+    ensures {
+        (length rules.new ≡ length rules.old)
+        × (length slots.new ≡ length slots.old)
+        × (result ≡ n - 1)
+        × ((i : ℕ) → i < removed → get_elem? rules.new i ≡ get_elem? rules.old i)
+        × ((i : ℕ) → removed ≤ i → i < n - 1 → get_elem? rules.new i ≡ get_elem? rules.old (i + 1))
+        × ((j : ℕ) → j < length slots.old →
+            (old_s : ℕ) → get_elem? slots.old j ≡ Some old_s →
+            get_elem? slots.new j ≡ Some (slot_after_remove n removed old_s))
+    }
+{
+    editalt_base::remove_named_slot_base(rules, n, slots, removed)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn editalt_rattle_prefix_match_base(text: &[u8], pat: &[u8]) -> u32
+    ensures { (result ≡ 1 → prefix_eq text.now pat.now) × (result ≡ 0 → ¬ (prefix_eq text.now pat.now)) }
+{
+    if editalt_base::prefix_match_base(text, pat) { 1 } else { 0 }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn editalt_rattle_prefix_match_opt(text: &[u8], pat: &[u8]) -> u32
+    ensures { (result ≡ 1 → prefix_eq text.now pat.now) × (result ≡ 0 → ¬ (prefix_eq text.now pat.now)) }
+{
+    if editalt_opt::prefix_match_opt(text, pat) { 1 } else { 0 }
+}

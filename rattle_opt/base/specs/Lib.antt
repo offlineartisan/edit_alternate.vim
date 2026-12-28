@@ -1,0 +1,15 @@
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, eqb, false, length, ltb, true, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌
+from native.List use get_elem?
+
+abbrev pub prefix_eq : List ℕ → List ℕ → Type 0
+prefix_eq text pat =
+    (length pat ≤ length text)
+    × ((j : ℕ) → j < length pat → get_elem? text j ≡ get_elem? pat j)
+
+abbrev pub slot_after_remove : ℕ → ℕ → ℕ → ℕ
+slot_after_remove n removed s =
+    cond (ltb s removed) s
+        (cond (eqb s removed) (n - 1)
+            (cond (ltb s n) (s - 1) (n - 1)))

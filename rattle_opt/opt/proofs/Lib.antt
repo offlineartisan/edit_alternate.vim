@@ -1,0 +1,12 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, eqb, false, inl, inr, length, ltb, true, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto, with_elements
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_front, at_back, at_set_same, at_set_other
+from native.List use elements, get_elem?, lengths
+from Rattle.editalt_base.specs use prefix_eq
+
+pub ruleset default_tactic = (auto, with_elements, elements, lengths, at_front, at_back, at_set_same, at_set_other)

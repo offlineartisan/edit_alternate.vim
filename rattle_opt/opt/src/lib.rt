@@ -1,0 +1,33 @@
+#![targets("x86_64-linux")]
+#![total]
+
+ghost { from native.List use get_elem? };
+ghost { from Rattle.editalt_base.specs use prefix_eq };
+
+/// Early-exit literal prefix matcher (proves literal dot/metacharacter safety and equivalence).
+pub fn prefix_match_opt(text: &[u8], pat: &[u8]) -> bool
+    ensures { (result ≡ true → prefix_eq text.now pat.now) × (result ≡ false → ¬ (prefix_eq text.now pat.now)) }
+{
+    let n = text.len();
+    let m = pat.len();
+    if n < m {
+        return false;
+    }
+    let mut j: usize = 0;
+    while j < m {
+        if text[j] != pat[j] {
+            return false;
+        }
+        j += 1;
+    }
+    true
+}
+
+#[test]
+fn test_prefix_opt_parity() {
+    let t1: [u8; 6] = [102, 105, 108, 101, 46, 99];
+    let t2: [u8; 5] = [102, 105, 108, 101, 88];
+    let p: [u8; 5] = [102, 105, 108, 101, 46];
+    assert!(editalt_base::prefix_match_base(&t1, &p) == prefix_match_opt(&t1, &p));
+    assert!(editalt_base::prefix_match_base(&t2, &p) == prefix_match_opt(&t2, &p));
+}
